@@ -12,6 +12,8 @@ def visible_projects(user):
 
 class ProjectViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
+    search_fields = ["name", "description"]
+    ordering_fields = ["name", "created_at"]
     permission_classes = [ProjectPermission]
 
     def get_queryset(self):
@@ -22,6 +24,9 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
 class TaskViewSet(viewsets.ModelViewSet):
     serializer_class = TaskSerializer
+    filterset_fields = ["project", "status", "assignee"]
+    search_fields = ["title"]
+    ordering_fields = ["created_at", "status"]
     permission_classes = [DeleteByLead]
 
     def get_queryset(self):
@@ -29,6 +34,9 @@ class TaskViewSet(viewsets.ModelViewSet):
 
 class IssueViewSet(viewsets.ModelViewSet):
     serializer_class = IssueSerializer
+    filterset_fields = ["project", "priority", "is_open"]
+    search_fields = ["title", "description"]
+    ordering_fields = ["created_at"]
     permission_classes = [DeleteByLead]
 
     def get_queryset(self):
@@ -39,6 +47,9 @@ class IssueViewSet(viewsets.ModelViewSet):
 
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
+    filterset_fields = ["issue"]
+    search_fields = ["text"]
+    ordering_fields = ["created_at"]
     permission_classes = [AuthorCanEdit]
 
     def get_queryset(self):

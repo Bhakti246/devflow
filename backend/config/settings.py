@@ -156,3 +156,12 @@ REST_FRAMEWORK = {
 
 REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"].append(
     "rest_framework.authentication.SessionAuthentication")
+
+INSTALLED_APPS += ["django_filters"]
+REST_FRAMEWORK["DEFAULT_PAGINATION_CLASS"] = "rest_framework.pagination.PageNumberPagination"
+REST_FRAMEWORK["PAGE_SIZE"] = 10
+REST_FRAMEWORK["DEFAULT_FILTER_BACKENDS"] = [
+    "django_filters.rest_framework.DjangoFilterBackend",
+    "rest_framework.filters.SearchFilter",
+    "rest_framework.filters.OrderingFilter",
+]

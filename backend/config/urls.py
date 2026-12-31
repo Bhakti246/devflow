@@ -22,3 +22,4 @@ from tracker.views import IssueViewSet, CommentViewSet
 router.register("issues", IssueViewSet, basename="issue")
 router.register("comments", CommentViewSet, basename="comment")
 urlpatterns += [path("api/", include(router.urls))]
+urlpatterns += [path("api-auth/", include("rest_framework.urls"))]

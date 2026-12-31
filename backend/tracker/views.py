@@ -1,18 +1,18 @@
 from django.db.models import Q
-from rest_framework import permissions, viewsets
-from .models import Project, Task
-from .serializers import ProjectSerializer, TaskSerializer
+from rest_framework import viewsets
+from .models import Project, Task, Issue, Comment
+from .permissions import ProjectPermission, DeleteByLead, AuthorCanEdit, is_admin
+from .serializers import (ProjectSerializer, TaskSerializer,
+                          IssueSerializer, CommentSerializer)
 
 def visible_projects(user):
+    if is_admin(user):
+        return Project.objects.all()
     return Project.objects.filter(Q(owner=user) | Q(members=user)).distinct()
-
-class OwnerCanEdit(permissions.BasePermission):
-    def has_object_permission(self, request, view, obj):
-        return request.method in permissions.SAFE_METHODS or obj.owner == request.user
 
 class ProjectViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
-    permission_classes = [permissions.IsAuthenticated, OwnerCanEdit]
+    permission_classes = [ProjectPermission]
 
     def get_queryset(self):
         return visible_projects(self.request.user)
@@ -22,19 +22,14 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
 class TaskViewSet(viewsets.ModelViewSet):
     serializer_class = TaskSerializer
+    permission_classes = [DeleteByLead]
 
     def get_queryset(self):
         return Task.objects.filter(project__in=visible_projects(self.request.user))
 
-from .models import Issue, Comment
-from .serializers import IssueSerializer, CommentSerializer
-
-class AuthorCanEdit(permissions.BasePermission):
-    def has_object_permission(self, request, view, obj):
-        return request.method in permissions.SAFE_METHODS or obj.author == request.user
-
 class IssueViewSet(viewsets.ModelViewSet):
     serializer_class = IssueSerializer
+    permission_classes = [DeleteByLead]
 
     def get_queryset(self):
         return Issue.objects.filter(project__in=visible_projects(self.request.user))
@@ -44,7 +39,7 @@ class IssueViewSet(viewsets.ModelViewSet):
 
 class CommentViewSet(viewsets.ModelViewSet):
     serializer_class = CommentSerializer
-    permission_classes = [permissions.IsAuthenticated, AuthorCanEdit]
+    permission_classes = [AuthorCanEdit]
 
     def get_queryset(self):
         return Comment.objects.filter(

@@ -25,3 +25,30 @@ class TaskSerializer(serializers.ModelSerializer):
         if assignee and not belongs(assignee):
             raise serializers.ValidationError("Assignee must be a project member.")
         return data
+
+from .models import Issue, Comment
+
+def is_member(user, project):
+    return user == project.owner or project.members.filter(pk=user.pk).exists()
+
+class IssueSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Issue
+        fields = "__all__"
+        read_only_fields = ["reporter"]
+
+    def validate_project(self, project):
+        if not is_member(self.context["request"].user, project):
+            raise serializers.ValidationError("You are not part of this project.")
+        return project
+
+class CommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = "__all__"
+        read_only_fields = ["author"]
+
+    def validate_issue(self, issue):
+        if not is_member(self.context["request"].user, issue.project):
+            raise serializers.ValidationError("You are not part of this project.")
+        return issue

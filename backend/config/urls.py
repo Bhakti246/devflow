@@ -18,4 +18,7 @@ from tracker.views import ProjectViewSet, TaskViewSet
 router = DefaultRouter()
 router.register("projects", ProjectViewSet, basename="project")
 router.register("tasks", TaskViewSet, basename="task")
+from tracker.views import IssueViewSet, CommentViewSet
+router.register("issues", IssueViewSet, basename="issue")
+router.register("comments", CommentViewSet, basename="comment")
 urlpatterns += [path("api/", include(router.urls))]

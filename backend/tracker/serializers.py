@@ -52,3 +52,11 @@ class CommentSerializer(serializers.ModelSerializer):
         if not is_member(self.context["request"].user, issue.project):
             raise serializers.ValidationError("You are not part of this project.")
         return issue
+
+
+from .models import Activity
+
+class ActivitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Activity
+        fields = "__all__"

@@ -62,3 +62,12 @@ class Comment(models.Model):
     class Meta:
         ordering = ["created_at"]
 
+class Activity(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    project = models.ForeignKey(Project, null=True, blank=True,
+                                on_delete=models.CASCADE)
+    message = models.CharField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

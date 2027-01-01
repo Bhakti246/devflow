@@ -44,3 +44,9 @@ def test_developer_cannot_delete_task():
     project.members.add(dev)
     task = Task.objects.create(project=project, title="T")
     assert client_for(dev).delete(f"/api/tasks/{task.id}/").status_code == 403
+
+def test_creating_project_logs_activity():
+    client = client_for(make_user("boss", "manager"))
+    client.post("/api/projects/", {"name": "X"}, format="json")
+    res = client.get("/api/activities/")
+    assert res.data["count"] == 1

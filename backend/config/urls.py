@@ -21,5 +21,7 @@ router.register("tasks", TaskViewSet, basename="task")
 from tracker.views import IssueViewSet, CommentViewSet
 router.register("issues", IssueViewSet, basename="issue")
 router.register("comments", CommentViewSet, basename="comment")
+from tracker.views import ActivityViewSet
+router.register("activities", ActivityViewSet, basename="activity")
 urlpatterns += [path("api/", include(router.urls))]
 urlpatterns += [path("api-auth/", include("rest_framework.urls"))]

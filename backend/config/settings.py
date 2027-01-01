@@ -165,3 +165,23 @@ REST_FRAMEWORK["DEFAULT_FILTER_BACKENDS"] = [
     "rest_framework.filters.SearchFilter",
     "rest_framework.filters.OrderingFilter",
 ]
+
+import dj_database_url
+
+DEBUG = os.getenv("DEBUG") == "True"
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.getenv("RENDER_EXTERNAL_HOSTNAME"))
+
+if os.getenv("DATABASE_URL"):
+    DATABASES = {"default": dj_database_url.parse(
+        os.getenv("DATABASE_URL"), conn_max_age=600, ssl_require=True)}
+
+MIDDLEWARE.insert(
+    MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1,
+    "whitenoise.middleware.WhiteNoiseMiddleware")
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if os.getenv("FRONTEND_URL"):
+    CORS_ALLOWED_ORIGINS.append(os.getenv("FRONTEND_URL"))
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
